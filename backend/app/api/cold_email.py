@@ -740,9 +740,11 @@ def generate_cold_email(payload: ColdEmailGenerateRequest, db: Session = Depends
     db.flush()
     draft.active_version_id = ver1.id
 
-    conv = ColdEmailConversation(draft_id=draft.id)
-    db.add(conv)
-    db.flush()
+    conv = db.query(ColdEmailConversation).filter(ColdEmailConversation.draft_id == draft.id).first()
+    if not conv:
+        conv = ColdEmailConversation(draft_id=draft.id)
+        db.add(conv)
+        db.flush()
     db.add(
         ColdEmailMessage(
             conversation_id=conv.id,
